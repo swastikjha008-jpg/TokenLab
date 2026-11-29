@@ -1,0 +1,534 @@
+@import "tailwindcss";
+
+/* ------------------------------------------------------------------ */
+/* Design tokens                                                       */
+/* ------------------------------------------------------------------ */
+@theme {
+  --color-background: #000000;
+  --color-surface: #101014;
+  --color-surface-2: #121215;
+  --color-field: #08080b;
+  --color-line: #292933;
+  --color-fg: #ededef;
+  --color-fg-2: #8e8e98;
+  --color-fg-3: #71717a;
+  --color-accent: #5667ff;
+  --color-accent-2: #78b8f9;
+  --color-accent-3: #4d2ff9;
+  --color-success: #34d399;
+  --color-warning: #fbbf24;
+
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, monospace;
+  --font-hand: var(--font-caveat), "Segoe Print", cursive;
+
+  --radius-card: 16px;
+}
+
+@utility text-gradient {
+  background-image: linear-gradient(100deg, #78b8f9 0%, #5667ff 55%, #4d2ff9 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+@utility bg-brand {
+  background-image: linear-gradient(135deg, #78b8f9 0%, #5667ff 50%, #4d2ff9 100%);
+}
+
+/* ------------------------------------------------------------------ */
+/* Base                                                                */
+/* ------------------------------------------------------------------ */
+:root {
+  color-scheme: dark;
+}
+
+html {
+  background: #000;
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--color-background);
+  color: var(--color-fg);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: rgba(86, 103, 255, 0.38);
+  color: #fff;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-accent-2);
+  outline-offset: 2px;
+}
+
+/* The model search field sits inside a bordered panel; a second ring would be noise. */
+input[role="combobox"]:focus-visible {
+  outline: none;
+}
+
+[id] {
+  scroll-margin-top: 88px;
+}
+
+/* Thin, quiet scrollbars */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #2b2b36 transparent;
+}
+
+/* ------------------------------------------------------------------ */
+/* Keyframes                                                           */
+/* ------------------------------------------------------------------ */
+@property --border-angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+
+@keyframes border-spin {
+  to {
+    --border-angle: 360deg;
+  }
+}
+
+@keyframes orb-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes glow-pulse {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 0.85;
+  }
+}
+
+@keyframes gradient-shift {
+  to {
+    background-position: 200% 0;
+  }
+}
+
+@keyframes underline-draw {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes sweep {
+  0%,
+  55% {
+    transform: translateX(-130%);
+  }
+  100% {
+    transform: translateX(130%);
+  }
+}
+
+@keyframes caret-blink {
+  0%,
+  49% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes leg-swing {
+  from {
+    transform: rotate(-32deg);
+  }
+  to {
+    transform: rotate(32deg);
+  }
+}
+
+@keyframes bar-in {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Helpers                                                             */
+/* ------------------------------------------------------------------ */
+.animate-fade-up {
+  animation: fade-up 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-pop {
+  animation: pop-in 0.16s ease-out both;
+}
+
+.animate-bar-in {
+  transform-origin: left center;
+  animation: bar-in 1.3s cubic-bezier(0.22, 1, 0.36, 1) 0.15s both;
+}
+
+/* Primary gradient button with periodic highlight sweep */
+.btn-sweep {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  color: #fff;
+  background-image: linear-gradient(135deg, #78b8f9 0%, #5667ff 50%, #4d2ff9 100%);
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.14) inset,
+    0 10px 32px -10px rgba(86, 103, 255, 0.7);
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease,
+    filter 0.2s ease;
+}
+
+.btn-sweep::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    105deg,
+    transparent 32%,
+    rgba(255, 255, 255, 0.5) 50%,
+    transparent 68%
+  );
+  transform: translateX(-130%);
+  animation: sweep 4s ease-in-out infinite;
+}
+
+.btn-sweep:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.08);
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.2) inset,
+    0 14px 40px -10px rgba(86, 103, 255, 0.85);
+}
+
+.btn-sweep:hover::after {
+  animation-duration: 1.6s;
+}
+
+.btn-sweep:active {
+  transform: translateY(0) scale(0.98);
+}
+
+/* Gradient focus border (editor, inputs) */
+.focus-gradient {
+  border: 1px solid var(--color-line);
+  background: var(--color-field);
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.25s ease;
+}
+
+.focus-gradient:hover {
+  border-color: #3a3a47;
+}
+
+.focus-gradient:focus-within {
+  border-color: transparent;
+  background:
+    linear-gradient(var(--color-field), var(--color-field)) padding-box,
+    linear-gradient(135deg, #78b8f9, #5667ff, #4d2ff9) border-box;
+  box-shadow:
+    0 0 0 4px rgba(86, 103, 255, 0.12),
+    0 12px 44px -16px rgba(86, 103, 255, 0.45);
+}
+
+/* Composer with rotating gradient border */
+.composer-border {
+  border: 1px solid transparent;
+  border-radius: 18px;
+  background:
+    linear-gradient(#08080b, #08080b) padding-box,
+    conic-gradient(
+        from var(--border-angle),
+        rgba(41, 41, 51, 0.9) 0%,
+        #78b8f9 12%,
+        #5667ff 24%,
+        #4d2ff9 36%,
+        rgba(41, 41, 51, 0.9) 50%,
+        rgba(41, 41, 51, 0.9) 100%
+      )
+      border-box;
+  box-shadow: 0 30px 90px -34px rgba(86, 103, 255, 0.6);
+  animation: border-spin 5s linear infinite;
+}
+
+.caret {
+  display: inline-block;
+  width: 2px;
+  height: 1.15em;
+  margin-left: 1px;
+  background: var(--color-accent-2);
+  vertical-align: text-bottom;
+  animation: caret-blink 1.05s steps(1) infinite;
+}
+
+/* ------------------------------------------------------------------ */
+/* Hero                                                                */
+/* ------------------------------------------------------------------ */
+.hero-glow {
+  background:
+    radial-gradient(60% 46% at 50% 0%, rgba(86, 103, 255, 0.26), transparent 72%),
+    radial-gradient(40% 30% at 15% 40%, rgba(120, 184, 249, 0.1), transparent 70%),
+    radial-gradient(40% 30% at 85% 45%, rgba(77, 47, 249, 0.14), transparent 70%);
+  animation: glow-pulse 9s ease-in-out infinite;
+}
+
+.hero-orb {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 9999px;
+  background: conic-gradient(from 0deg, #78b8f9, #5667ff, #4d2ff9, #78b8f9);
+  filter: blur(80px);
+  opacity: 0.36;
+  -webkit-mask-image: radial-gradient(closest-side, #000 25%, transparent 100%);
+  mask-image: radial-gradient(closest-side, #000 25%, transparent 100%);
+  animation: orb-spin 32s linear infinite;
+}
+
+.hero-orb-ring {
+  position: absolute;
+  inset: 12%;
+  border-radius: 9999px;
+  padding: 1px;
+  background: conic-gradient(
+    from 0deg,
+    transparent 0%,
+    rgba(120, 184, 249, 0.55) 18%,
+    transparent 42%,
+    rgba(77, 47, 249, 0.55) 70%,
+    transparent 92%
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  animation: orb-spin 46s linear infinite reverse;
+}
+
+.hero-underline {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -0.1em;
+  height: max(4px, 0.08em);
+  border-radius: 9999px;
+  background: linear-gradient(90deg, #78b8f9, #5667ff, #4d2ff9, #78b8f9);
+  background-size: 200% 100%;
+  transform-origin: left center;
+  box-shadow: 0 0 22px rgba(86, 103, 255, 0.65);
+  animation:
+    underline-draw 1s cubic-bezier(0.22, 1, 0.36, 1) 0.55s both,
+    gradient-shift 4s linear infinite;
+}
+
+.crowd-floor {
+  background:
+    linear-gradient(90deg, transparent, rgba(86, 103, 255, 0.45) 30%, rgba(120, 184, 249, 0.55) 50%, rgba(86, 103, 255, 0.45) 70%, transparent)
+      bottom / 100% 1px no-repeat,
+    radial-gradient(60% 100% at 50% 100%, rgba(86, 103, 255, 0.18), transparent 75%);
+}
+
+/* Walking token characters */
+.walker {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 44px;
+  height: 64px;
+  opacity: 0;
+  transition: opacity 0.8s ease;
+  will-change: transform;
+  pointer-events: none;
+}
+
+.crowd-ready .walker {
+  opacity: var(--walker-opacity, 1);
+}
+
+.walker-flip {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-origin: 50% 100%;
+  transform: scaleX(var(--dir, 1)) scale(var(--s, 1));
+}
+
+.walker-body {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 44px;
+  height: 40px;
+  border-radius: 11px;
+  background: linear-gradient(
+    160deg,
+    color-mix(in srgb, var(--c) 52%, #101014),
+    color-mix(in srgb, var(--c) 22%, #08080b)
+  );
+  border: 1px solid color-mix(in srgb, var(--c) 60%, transparent);
+  box-shadow: 0 8px 22px -8px color-mix(in srgb, var(--c) 75%, transparent);
+}
+
+.walker-label {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 4px;
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  line-height: 1;
+  color: rgba(255, 255, 255, 0.88);
+  transform: scaleX(var(--dir, 1));
+}
+
+.walker-eye {
+  position: absolute;
+  top: 9px;
+  width: 8px;
+  height: 8px;
+  border-radius: 9999px;
+  background: radial-gradient(circle at 68% 50%, #0b0b0f 0 2px, #fff 2.5px);
+}
+
+.walker-leg {
+  position: absolute;
+  top: 38px;
+  width: 6px;
+  height: 14px;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--c) 70%, #101014);
+  transform-origin: 50% 0;
+  animation: leg-swing var(--step, 0.5s) ease-in-out infinite alternate;
+}
+
+.walker-leg-b {
+  animation-direction: alternate-reverse;
+}
+
+.walker-shadow {
+  position: absolute;
+  left: 50%;
+  bottom: -3px;
+  width: 38px;
+  height: 8px;
+  transform: translateX(-50%);
+  border-radius: 9999px;
+  background: radial-gradient(closest-side, rgba(0, 0, 0, 0.7), transparent);
+}
+
+/* ------------------------------------------------------------------ */
+/* Playground                                                          */
+/* ------------------------------------------------------------------ */
+.playground-glow {
+  background:
+    radial-gradient(52% 38% at 50% 0%, rgba(86, 103, 255, 0.2), transparent 72%),
+    radial-gradient(30% 24% at 82% 8%, rgba(120, 184, 249, 0.08), transparent 70%);
+}
+
+.token-seg {
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--tc) 22%, transparent);
+  box-shadow: inset 0 -2px 0 color-mix(in srgb, var(--tc) 72%, transparent);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  transition: background-color 0.15s ease;
+}
+
+.token-flat .token-seg {
+  box-shadow: none;
+}
+
+.token-seg.is-active {
+  background: color-mix(in srgb, var(--tc) 42%, transparent);
+  outline: 1px solid var(--tc);
+  outline-offset: 0;
+}
+
+.dot-grid {
+  background-image: radial-gradient(rgba(255, 255, 255, 0.07) 1px, transparent 1px);
+  background-size: 22px 22px;
+  -webkit-mask-image: radial-gradient(70% 70% at 50% 40%, #000, transparent);
+  mask-image: radial-gradient(70% 70% at 50% 40%, #000, transparent);
+}
+
+/* ------------------------------------------------------------------ */
+/* Reduced motion                                                      */
+/* ------------------------------------------------------------------ */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .hero-glow,
+  .hero-orb,
+  .hero-orb-ring,
+  .hero-underline,
+  .composer-border,
+  .btn-sweep::after,
+  .caret,
+  .walker-leg,
+  .animate-fade-up,
+  .animate-pop,
+  .animate-bar-in {
+    animation: none !important;
+  }
+
+  .btn-sweep::after {
+    display: none;
+  }
+
+  .caret {
+    opacity: 1;
+  }
+
+  .walker {
+    transition: none;
+  }
+}
